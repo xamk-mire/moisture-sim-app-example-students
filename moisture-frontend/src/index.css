@@ -1,5 +1,4 @@
-@import "tailwindcss";
-
+@import 'tailwindcss';
 
 /*
 :root {
@@ -30,14 +29,14 @@ body {
   color: var(--text);
 }
 
-/* Layout */
+
 .container {
   max-width: 960px;
   margin: 0 auto;
   padding: 24px;
 }
 
-/* Header */
+
 .header {
   margin-bottom: 16px;
 }
@@ -52,7 +51,7 @@ body {
   font-size: 14px;
 }
 
-/* Cards & grids */
+
 .grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
@@ -86,7 +85,7 @@ body {
   font-size: 14px;
 }
 
-/* Buttons */
+
 .btn {
   appearance: none;
   border: 0;
@@ -109,7 +108,7 @@ body {
   margin-top: 12px;
 }
 
-/* Badges */
+
 .badge {
   display: inline-block;
   border-radius: 999px;
@@ -129,7 +128,7 @@ body {
   color: var(--offline);
 }
 
-/* Utilities */
+
 .mono {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
 }
