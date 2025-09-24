@@ -35,26 +35,30 @@ export default function PlantsPage() {
   }
 
   return (
-    <div className="container">
-      <header className="header">
-        <h1 className="header__title">Plants</h1>
-        <p className="header__subtitle">
-          Mock mode · will connect to simulator later
-        </p>
-      </header>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="mx-auto max-w-[960px] p-6">
+        <header className="mb-4">
+          <h1 className="m-0 text-2xl font-bold tracking-tight">Plants</h1>
+          <p className="m-0 text-sm text-slate-500">
+            Mock mode · will connect to simulator later
+          </p>
+        </header>
 
-      {loading && <p>Loading…</p>}
-      {error && <p className="alert">{error}</p>}
+        {loading && <p className="text-sm text-slate-600">Loading…</p>}
+        {error && (
+          <p className="rounded-lg bg-red-50 p-2 text-red-800">{error}</p>
+        )}
 
-      <div className="grid">
-        {plants.map((p) => (
-          <PlantCard
-            key={p.id}
-            plant={p}
-            onOpen={(id) => nav(`/plants/${id}`)}
-            onToggle={onToggle}
-          />
-        ))}
+        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
+          {plants.map((p) => (
+            <PlantCard
+              key={p.id}
+              plant={p}
+              onOpen={(id) => nav(`/plants/${id}`)}
+              onToggle={onToggle}
+            />
+          ))}
+        </div>
       </div>
     </div>
   );

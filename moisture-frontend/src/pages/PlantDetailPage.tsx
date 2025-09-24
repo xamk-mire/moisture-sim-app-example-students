@@ -33,58 +33,69 @@ export default function PlantDetailPage() {
 
   if (loading)
     return (
-      <div className="container">
-        <p>Loading…</p>
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-[960px] p-6">
+          <p className="text-sm text-slate-600">Loading…</p>
+        </div>
       </div>
     );
+
   if (error)
     return (
-      <div className="container">
-        <p className="alert">{error}</p>
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-[960px] p-6">
+          <p className="rounded-lg bg-red-50 p-2 text-red-800">{error}</p>
+        </div>
       </div>
     );
+
   if (!plant)
     return (
-      <div className="container">
-        <p>Not found.</p>
+      <div className="min-h-screen bg-slate-50 text-slate-900">
+        <div className="mx-auto max-w-[960px] p-6">
+          <p className="text-sm text-slate-600">Not found.</p>
+        </div>
       </div>
     );
 
   const d = plant.device;
 
   return (
-    <div className="container">
-      <p className="link-back">
-        <Link to="/plants">← Back to plants</Link>
-      </p>
-      <h1 className="header__title">{plant.name}</h1>
-      <p className="header__subtitle">
-        {plant.species} · {plant.location ?? '—'}
-      </p>
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <div className="mx-auto max-w-[960px] p-6">
+        <p className="mb-2 inline-block text-sm text-slate-600 hover:text-slate-800">
+          <Link to="/plants">← Back to plants</Link>
+        </p>
 
-      <div className="card section">
-        <h3 className="section__title">Device</h3>
-        <div className="kv-grid">
-          <div>
-            ID: <code className="mono">{d.id}</code>
-          </div>
-          <div>
-            Status: <strong>{d.status}</strong>
-          </div>
-          <div>
-            Moisture: <strong>{d.moisture.toFixed(1)}%</strong>
-          </div>
-          <div>
-            Battery: <strong>{d.battery}%</strong>
-          </div>
-          <div>
-            Watering: <strong>{d.watering ? 'ON' : 'OFF'}</strong>
-          </div>
-          <div>
-            Updated:{' '}
-            <span className="mono">
-              {new Date(d.updated_at).toLocaleString()}
-            </span>
+        <h1 className="m-0 text-2xl font-bold tracking-tight">{plant.name}</h1>
+        <p className="m-0 text-sm text-slate-500">
+          {plant.species} · {plant.location ?? '—'}
+        </p>
+
+        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
+          <h3 className="mb-2 text-base font-bold">Device</h3>
+          <div className="grid grid-cols-2 gap-2 text-sm">
+            <div>
+              ID: <code className="font-mono text-slate-700">{d.id}</code>
+            </div>
+            <div>
+              Status: <strong>{d.status}</strong>
+            </div>
+            <div>
+              Moisture: <strong>{d.moisture.toFixed(1)}%</strong>
+            </div>
+            <div>
+              Battery: <strong>{d.battery}%</strong>
+            </div>
+            <div>
+              Watering: <strong>{d.watering ? 'ON' : 'OFF'}</strong>
+            </div>
+            <div>
+              Updated:{' '}
+              <span className="font-mono text-slate-700">
+                {new Date(d.updated_at).toLocaleString()}
+              </span>
+            </div>
           </div>
         </div>
       </div>
