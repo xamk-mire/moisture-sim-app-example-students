@@ -1,4 +1,10 @@
-import { AddPlantBody, Plant } from '../models/types';
+import { AddPlantBody, Device, Plant } from '../models/types';
+import {
+  repoCreatePlant,
+  repoGetPlant,
+  repoListPlants,
+  repoToggleWatering,
+} from '../repositories/plants.repo';
 
 const now = () => new Date().toISOString();
 
@@ -89,54 +95,42 @@ const plants: Plant[] = [
   },
 ];
 
-export function listPlants() {
-  return plants.map((p) => ({ ...p }));
-}
-
-export function getPlant(id: number) {
-  return plants.find((p) => p.id === id);
-}
-
-export function toggleWatering(id: number) {
-  const i = plants.findIndex((p) => p.id === id);
-  if (i < 0) return undefined;
-  const plant = plants[i];
-  const now = new Date().toISOString();
-  const updated = {
-    ...plant,
-    device: {
-      ...plant.device,
-      watering: !plant.device.watering,
-      updated_at: now,
-    },
+function mapRow(row: any): Plant {
+  const device: Device = {
+    id: row.device.id,
+    status: row.device.status,
+    battery: row.device.battery,
+    watering: row.device.watering,
+    moisture: row.device.moisture,
+    created_at: row.device.createdAt.toISOString(),
+    updated_at: row.device.updatedAt.toISOString(),
   };
-  plants[i] = updated;
-  return updated;
-}
-
-export function addPlant(input: AddPlantBody): Plant {
-  const ts = new Date().toISOString();
-  const device = {
-    id: nextDeviceId++,
-    status: input.device?.status ?? 'ok',
-    battery: input.device?.battery
-      ? parseFloat(input.device?.battery.toFixed(2))
-      : 100,
-    watering: input.device?.watering ?? false,
-    moisture: input.device?.moisture
-      ? parseFloat(input.device?.moisture.toFixed(2))
-      : 100,
-    created_at: ts,
-    updated_at: ts,
-  };
-  const plant: Plant = {
-    id: nextPlantId++,
-    name: input.name,
-    species: input.species,
-    location: input.location ?? null,
-    notes: input.notes ?? null,
+  return {
+    id: row.id,
+    name: row.name,
+    species: row.species,
+    location: row.location ?? null,
+    notes: row.notes ?? null,
     device,
   };
-  plants.push(plant);
-  return plant;
+}
+
+export async function listPlants(): Promise<Plant[]> {
+  const rows = await repoListPlants();
+  return rows.map(mapRow);
+}
+
+export async function getPlant(id: number): Promise<Plant | undefined> {
+  const row = await repoGetPlant(id);
+  return row ? mapRow(row) : undefined;
+}
+
+export async function toggleWatering(id: number): Promise<Plant | undefined> {
+  const row = await repoToggleWatering(id);
+  return row ? mapRow(row) : undefined;
+}
+
+export async function addPlant(input: AddPlantBody): Promise<Plant> {
+  const row = await repoCreatePlant(input);
+  return mapRow(row);
 }

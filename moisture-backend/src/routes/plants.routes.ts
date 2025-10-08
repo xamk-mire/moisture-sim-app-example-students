@@ -116,7 +116,7 @@ r.get('/:id', ctrl.getOne);
  *       200: { description: Updated plant }
  *       404: { description: Not found }
  */
-r.post('/:id/water', ctrl.toggle); // or set watering with body { on }
+r.post('/:id/water', ctrl.toggleWater); // or set watering with body { on }
 
 /**
  * @openapi

@@ -7,28 +7,37 @@ import {
 } from '../services/plants.service';
 import { AddPlantBody } from '../models/types';
 
-export function getAll(_req: Request, res: Response) {
-  res.json(listPlants());
+export async function getAll(_req: Request, res: Response) {
+  const items = await listPlants();
+  res.json(items);
 }
 
-export function getOne(req: Request, res: Response) {
+export async function getOne(req: Request, res: Response) {
   const id = Number(req.params.id);
-  const plant = getPlant(id);
+  if (!Number.isInteger(id) || id < 1)
+    return res.status(400).json({ error: 'Invalid id' });
+
+  const plant = await getPlant(id);
   if (!plant) return res.status(404).json({ error: 'Plant not found' });
   res.json(plant);
 }
 
-export function toggle(req: Request, res: Response) {
+export async function toggleWater(req: Request, res: Response) {
   const id = Number(req.params.id);
-  const updated = toggleWatering(id);
+  if (!Number.isInteger(id) || id < 1)
+    return res.status(400).json({ error: 'Invalid id' });
+
+  const updated = await toggleWatering(id);
   if (!updated) return res.status(404).json({ error: 'Plant not found' });
   res.json(updated);
 }
 
-export function createPlant(req: Request, res: Response) {
+export async function createPlant(req: Request, res: Response) {
   const body = req.body as AddPlantBody;
-  const plant = addPlant(body);
-  if (!plant)
-    return res.status(404).json({ error: 'Could not create a new plant' });
-  res.json(plant);
+  try {
+    const plant = await addPlant(body);
+    res.status(201).json(plant);
+  } catch {
+    res.status(500).json({ error: 'Internal server error' });
+  }
 }
