@@ -18,3 +18,11 @@ export type Plant = {
   notes?: string | null;
   device: Device; // one device linked to the plant
 };
+
+export type AddPlantBody = {
+  name: string;
+  species: string;
+  location?: string | null;
+  notes?: string | null;
+  device?: Device;
+};

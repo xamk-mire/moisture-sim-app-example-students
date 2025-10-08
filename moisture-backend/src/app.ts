@@ -1,0 +1,31 @@
+import express from 'express';
+import cors from 'cors';
+import swaggerJsdoc from 'swagger-jsdoc';
+import swaggerUi from 'swagger-ui-express';
+import plantsRouter from './routes/plants.routes';
+
+export function createApp() {
+  const app = express();
+  app.use(cors());
+  app.use(express.json());
+
+  const openapiSpec = swaggerJsdoc({
+    definition: {
+      openapi: '3.0.3',
+      info: { title: 'Plants API', version: '1.0.0' },
+      servers: [{ url: 'http://localhost:8001' }],
+    },
+    apis: ['./src/routes/**/*.ts', './src/docs/components.ts'], // where your JSDoc comments live
+  });
+
+  app.get('/api/openapi.json', (_req, res) => res.json(openapiSpec));
+  app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec));
+
+  app.use('/api/plants', plantsRouter);
+
+  app.get('/api/health', (_req, res) =>
+    res.json({ status: 'ok', ts: new Date().toISOString() })
+  );
+
+  return app;
+}
