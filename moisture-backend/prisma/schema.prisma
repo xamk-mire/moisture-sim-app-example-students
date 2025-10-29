@@ -34,7 +34,7 @@ model Device {
   updatedAt  DateTime @updatedAt
 
   plantId    Int      @unique
-  plant      Plant    @relation(fields: [plantId], references: [id])
+  plant      Plant    @relation(fields: [plantId], references: [id], onDelete: Cascade)
 }
 
 enum Status {

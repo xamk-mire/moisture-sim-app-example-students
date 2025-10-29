@@ -1,101 +1,71 @@
+// frontend/src/pages/PlantDetailPage.tsx (sketch)
 import { useEffect, useState } from 'react';
-import { useParams, Link } from 'react-router-dom';
+import { useParams, useNavigate } from 'react-router-dom';
 import { API } from '../lib/api.base';
 import type { Plant } from '../lib/types';
+import { useToast } from '../components/Toast';
 
 export default function PlantDetailPage() {
-  const { id } = useParams<{ id: string }>();
-  const numericId = id ? parseInt(id, 10) : NaN;
-
+  const { id } = useParams();
+  const pid = Number(id);
+  const nav = useNavigate();
+  const { push } = useToast();
   const [plant, setPlant] = useState<Plant | null>(null);
-  const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    if (Number.isNaN(numericId)) return;
-    let alive = true;
     (async () => {
       try {
-        setError(null);
-        setLoading(true);
-        const p = await API.getPlant(numericId);
-        if (alive) setPlant(p);
+        setPlant(await API.getPlant(pid));
       } catch (e: any) {
-        setError(e.message || String(e));
+        push({ text: e.message, kind: 'error' });
       } finally {
         setLoading(false);
       }
     })();
-    return () => {
-      alive = false;
-    };
-  }, [numericId]);
+  }, [pid]);
 
-  if (loading)
-    return (
-      <div className="min-h-screen bg-slate-50 text-slate-900">
-        <div className="mx-auto max-w-[960px] p-6">
-          <p className="text-sm text-slate-600">Loading…</p>
-        </div>
-      </div>
-    );
-
-  if (error)
-    return (
-      <div className="min-h-screen bg-slate-50 text-slate-900">
-        <div className="mx-auto max-w-[960px] p-6">
-          <p className="rounded-lg bg-red-50 p-2 text-red-800">{error}</p>
-        </div>
-      </div>
-    );
-
+  if (loading) return <div className="p-4">Loading...</div>;
   if (!plant)
-    return (
-      <div className="min-h-screen bg-slate-50 text-slate-900">
-        <div className="mx-auto max-w-[960px] p-6">
-          <p className="text-sm text-slate-600">Not found.</p>
-        </div>
-      </div>
-    );
-
-  const d = plant.device;
+    return <div className="alert alert-error m-4">Plant not found</div>;
 
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-[960px] p-6">
-        <p className="mb-2 inline-block text-sm text-slate-600 hover:text-slate-800">
-          <Link to="/plants">← Back to plants</Link>
-        </p>
+    <div className="mx-auto max-w-3xl p-4">
+      <div className="card bg-base-100 shadow">
+        <div className="card-body">
+          <h2 className="card-title">{plant.name}</h2>
+          <p className="opacity-70">
+            {plant.species}
+            {plant.location ? ` • ${plant.location}` : ''}
+          </p>
 
-        <h1 className="m-0 text-2xl font-bold tracking-tight">{plant.name}</h1>
-        <p className="m-0 text-sm text-slate-500">
-          {plant.species} · {plant.location ?? '—'}
-        </p>
+          <div className="divider">Device</div>
+          {plant.device ? (
+            <div className="grid grid-cols-3 gap-2 text-sm mt-2">
+              <div className="badge badge-outline">
+                Moist {plant.device?.moisture ?? '-'}
+              </div>
+              <div className="badge badge-outline">
+                Batt {plant.device?.battery ?? '-'}
+              </div>
+              <div
+                className={`badge ${
+                  plant.device?.watering ? 'badge-primary' : 'badge-neutral'
+                }`}
+              >
+                Watering: {plant.device?.watering ? 'Watering' : 'Idle'}
+              </div>
+            </div>
+          ) : (
+            <div className="alert alert-info">
+              <span>No device.</span>
+            </div>
+          )}
 
-        <div className="mt-3 rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
-          <h3 className="mb-2 text-base font-bold">Device</h3>
-          <div className="grid grid-cols-2 gap-2 text-sm">
-            <div>
-              ID: <code className="font-mono text-slate-700">{d.id}</code>
-            </div>
-            <div>
-              Status: <strong>{d.status}</strong>
-            </div>
-            <div>
-              Moisture: <strong>{d.moisture.toFixed(1)}%</strong>
-            </div>
-            <div>
-              Battery: <strong>{d.battery}%</strong>
-            </div>
-            <div>
-              Watering: <strong>{d.watering ? 'ON' : 'OFF'}</strong>
-            </div>
-            <div>
-              Updated:{' '}
-              <span className="font-mono text-slate-700">
-                {new Date(d.updated_at).toLocaleString()}
-              </span>
-            </div>
+          <div className="card-actions justify-between">
+            <button className="btn" onClick={() => nav(-1)}>
+              Return
+            </button>
           </div>
         </div>
       </div>

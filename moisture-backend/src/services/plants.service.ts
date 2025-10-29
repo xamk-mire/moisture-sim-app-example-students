@@ -1,6 +1,7 @@
 import { AddPlantBody, Device, Plant } from '../models/types';
 import {
   repoCreatePlant,
+  repoDeletePlant,
   repoGetPlant,
   repoListPlants,
   repoToggleWatering,
@@ -125,12 +126,17 @@ export async function getPlant(id: number): Promise<Plant | undefined> {
   return row ? mapRow(row) : undefined;
 }
 
-export async function toggleWatering(id: number): Promise<Plant | undefined> {
+export async function toggleWateringService(
+  id: number
+): Promise<Plant | undefined> {
   const row = await repoToggleWatering(id);
   return row ? mapRow(row) : undefined;
 }
 
-export async function addPlant(input: AddPlantBody): Promise<Plant> {
+export async function createPlantService(input: AddPlantBody): Promise<Plant> {
   const row = await repoCreatePlant(input);
   return mapRow(row);
 }
+
+export const deletePlantService = async (id: number) =>
+  await repoDeletePlant(id);

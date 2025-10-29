@@ -2,63 +2,51 @@ import { useEffect, useState } from 'react';
 import { API } from '../lib/api.base';
 import type { Plant } from '../lib/types';
 import PlantCard from '../components/PlantCard';
-import { useNavigate } from 'react-router-dom';
+import { PlantCreateForm } from '../components/PlantCreateForm';
 
 export default function PlantsPage() {
   const [plants, setPlants] = useState<Plant[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const nav = useNavigate();
 
-  async function load() {
-    try {
-      setLoading(true);
-      setError(null);
-      setPlants(await API.listPlants());
-    } catch (e: any) {
-      setError(e.message || String(e));
-    } finally {
-      setLoading(false);
-    }
-  }
   useEffect(() => {
-    load();
+    (async () => {
+      try {
+        setLoading(true);
+        setError(null);
+        setPlants(await API.listPlants());
+      } catch (e: any) {
+        setError(e.message || 'Error when fetching data');
+      } finally {
+        setLoading(false);
+      }
+    })();
   }, []);
 
-  async function onToggle(id: number) {
-    try {
-      const updated = await API.togglePlantWatering(id);
-      setPlants((prev) => prev.map((p) => (p.id === id ? updated : p)));
-    } catch (e: any) {
-      alert(e.message || String(e));
-    }
-  }
-
   return (
-    <div className="min-h-screen bg-slate-50 text-slate-900">
-      <div className="mx-auto max-w-[960px] p-6">
-        <header className="mb-4">
-          <h1 className="m-0 text-2xl font-bold tracking-tight">Plants</h1>
-          <p className="m-0 text-sm text-slate-500">
-            Mock mode · will connect to simulator later
-          </p>
-        </header>
+    <div className="mx-auto max-w-6xl p-4">
+      <h1 className="text-2xl font-bold mb-4">Plants</h1>
 
-        {loading && <p className="text-sm text-slate-600">Loading…</p>}
-        {error && (
-          <p className="rounded-lg bg-red-50 p-2 text-red-800">{error}</p>
-        )}
+      <div className="mb-6">
+        <PlantCreateForm onCreated={(p) => setPlants((prev) => [p, ...prev])} />
+      </div>
 
-        <div className="grid gap-4 [grid-template-columns:repeat(auto-fill,minmax(280px,1fr))]">
-          {plants.map((p) => (
-            <PlantCard
-              key={p.id}
-              plant={p}
-              onOpen={(id) => nav(`/plants/${id}`)}
-              onToggle={onToggle}
-            />
-          ))}
-        </div>
+      {loading && <div className="alert alert-info">Loading...</div>}
+      {error && <div className="alert alert-error">{error}</div>}
+
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        {plants.map((p) => (
+          <PlantCard
+            key={p.id}
+            plant={p}
+            onDeleted={(id) =>
+              setPlants((prev) => prev.filter((x) => x.id !== id))
+            }
+            onUpdated={(np) =>
+              setPlants((prev) => prev.map((x) => (x.id === np.id ? np : x)))
+            }
+          />
+        ))}
       </div>
     </div>
   );

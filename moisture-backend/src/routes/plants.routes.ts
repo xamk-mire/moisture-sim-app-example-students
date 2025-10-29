@@ -1,5 +1,6 @@
 import { Router } from 'express';
 import * as ctrl from '../controllers/plants.controller';
+import { deletePlant } from '../controllers/plants.controller';
 const r = Router();
 
 /**
@@ -116,7 +117,7 @@ r.get('/:id', ctrl.getOne);
  *       200: { description: Updated plant }
  *       404: { description: Not found }
  */
-r.post('/:id/water', ctrl.toggleWater); // or set watering with body { on }
+r.post('/:id/water', ctrl.toggleWater);
 
 /**
  * @openapi
@@ -171,5 +172,33 @@ r.post('/:id/water', ctrl.toggleWater); // or set watering with body { on }
  *         description: Internal server error
  */
 r.post('/', ctrl.createPlant);
+
+/**
+ * @openapi
+ * /api/plants/{id}:
+ *   delete:
+ *     operationId: deletePlant
+ *     tags: [Plants]
+ *     summary: Delete a plant
+ *     description: Deletes a plant by numeric ID. The associated device is removed by ON DELETE CASCADE.
+ *     parameters:
+ *       - in: path
+ *         name: id
+ *         required: true
+ *         description: Numeric ID of the plant to delete.
+ *         schema:
+ *           type: integer
+ *           minimum: 1
+ *     responses:
+ *       204:
+ *         description: Plant deleted successfully.
+ *       400:
+ *         description: Invalid path parameter.
+ *       404:
+ *         description: Plant not found.
+ *       500:
+ *         description: Unexpected server error.
+ */
+r.delete('/:id', deletePlant);
 
 export default r;

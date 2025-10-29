@@ -80,3 +80,14 @@ export async function repoCreatePlant(input: {
     include: { device: true },
   });
 }
+
+export async function repoDeletePlant(id: number): Promise<boolean> {
+  try {
+    await prisma.plant.delete({ where: { id } }); // Device row is removed by FK cascade
+    return true;
+  } catch (e: any) {
+    // Prisma throws when record doesn't exist
+    if (e.code === 'P2025') return false; // Record to delete does not exist
+    throw e;
+  }
+}

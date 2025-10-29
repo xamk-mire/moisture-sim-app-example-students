@@ -8,6 +8,7 @@ export const API = {
   getPlant: getPlant,
   togglePlantWatering: togglePlantWatering,
   addPlant: addPlant,
+  deletePlant: deletePlant,
 };
 
 async function listPlants(): Promise<Plant[]> {
@@ -67,7 +68,7 @@ async function togglePlantWatering(id: number): Promise<Plant> {
   return res.json() as Promise<Plant>;
 }
 
-async function addPlant(input: AddPlantBody): Promise<Plant[]> {
+async function addPlant(input: AddPlantBody): Promise<Plant> {
   const res = await fetch(`${API_BASE}/plants`, {
     method: 'POST',
     headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
@@ -87,4 +88,25 @@ async function addPlant(input: AddPlantBody): Promise<Plant[]> {
   }
 
   return res.json() as Promise<Plant>;
+}
+
+async function deletePlant(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/plants/${id}/device`, {
+    method: 'DELETE',
+    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+  });
+
+  if (!res.ok) {
+    // Try to surface backend error payload if present
+    let msg = `POST /plants failed: ${res.status} ${res.statusText}`;
+    try {
+      const text = await res.text();
+      if (text) msg += ` — ${text}`;
+    } catch {
+      /* ignore */
+    }
+    throw new Error(msg);
+  }
+
+  return;
 }
