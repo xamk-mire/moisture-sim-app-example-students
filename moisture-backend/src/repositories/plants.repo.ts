@@ -1,11 +1,72 @@
 import { prisma } from '../db/prisma';
+import type { Prisma } from '@prisma/client';
 
-export async function repoListPlants() {
-  const rows = await prisma.plant.findMany({
-    orderBy: { id: 'asc' },
-    include: { device: true },
-  });
-  return rows;
+type ListParams = {
+  q?: string;
+  status?: 'ok' | 'fault' | 'offline';
+  watering?: boolean;
+  species?: string;
+  sort?:
+    | 'name'
+    | 'species'
+    | 'createdAt'
+    | 'updatedAt'
+    | 'moisture'
+    | 'battery';
+  order?: 'asc' | 'desc';
+  offset?: number;
+  limit?: number;
+};
+
+export async function repoListPlants(params: ListParams) {
+  const {
+    q,
+    status,
+    watering,
+    species,
+    sort = 'name',
+    order = 'asc',
+    offset = 0,
+    limit = 20,
+  } = params;
+
+  const where: Prisma.PlantWhereInput = {
+    AND: [
+      q
+        ? {
+            OR: [
+              { name: { contains: q, mode: 'insensitive' } },
+              { species: { contains: q, mode: 'insensitive' } },
+              { location: { contains: q, mode: 'insensitive' } },
+              { notes: { contains: q, mode: 'insensitive' } },
+            ],
+          }
+        : {},
+      species ? { species } : {},
+      status ? { device: { status } } : {},
+      watering !== undefined ? { device: { watering } } : {},
+    ],
+  };
+
+  // orderBy for device fields
+  const orderBy: any =
+    sort === 'moisture'
+      ? { device: { moisture: order } }
+      : sort === 'battery'
+      ? { device: { battery: order } }
+      : { [sort]: order };
+
+  const [total, items] = await Promise.all([
+    prisma.plant.count({ where }),
+    prisma.plant.findMany({
+      where,
+      orderBy,
+      skip: offset,
+      take: Math.min(limit, 100),
+      include: { device: true },
+    }),
+  ]);
+  return { total, offset, limit: Math.min(limit, 100), items };
 }
 
 export async function repoGetPlant(id: number) {
@@ -16,34 +77,17 @@ export async function repoGetPlant(id: number) {
 }
 
 export async function repoToggleWatering(id: number) {
-  return prisma.$transaction(
-    async (tx: {
-      plant: {
-        findUnique: (arg0: {
-          where: { id: number };
-          include: { device: boolean };
-        }) => any;
-        update: (arg0: {
-          where: { id: number };
-          data: { device: { update: { watering: boolean } } };
-          include: { device: boolean };
-        }) => any;
-      };
-    }) => {
-      const p = await tx.plant.findUnique({
-        where: { id },
-        include: { device: true },
-      });
-      if (!p || !p.device) return null;
-
-      const updated = await tx.plant.update({
-        where: { id },
-        data: { device: { update: { watering: !p.device.watering } } },
-        include: { device: true },
-      });
-      return updated;
-    }
-  );
+  const plant = await prisma.plant.findUnique({
+    where: { id },
+    include: { device: true },
+  });
+  if (!plant || !plant.device) return null;
+  const updated = await prisma.device.update({
+    where: { id: plant.device.id },
+    data: { watering: !plant.device.watering },
+    include: { plant: true },
+  });
+  return { ...updated.plant!, device: updated };
 }
 
 export async function repoCreatePlant(input: {

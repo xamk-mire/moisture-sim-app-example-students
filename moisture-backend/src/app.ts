@@ -3,6 +3,7 @@ import cors from 'cors';
 import swaggerJsdoc from 'swagger-jsdoc';
 import swaggerUi from 'swagger-ui-express';
 import plantsRouter from './routes/plants.routes';
+import authRouter from './routes/auth.routes';
 
 export function createApp() {
   const app = express();
@@ -22,6 +23,7 @@ export function createApp() {
   app.use('/api/docs', swaggerUi.serve, swaggerUi.setup(openapiSpec));
 
   app.use('/api/plants', plantsRouter);
+  app.use('/api/auth', authRouter);
 
   app.get('/api/health', (_req, res) =>
     res.json({ status: 'ok', ts: new Date().toISOString() })

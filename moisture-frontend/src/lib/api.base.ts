@@ -1,7 +1,19 @@
 // import * as mock from './api.mock';
-import type { AddPlantBody, Plant } from './types';
+import type { AddPlantBody, AuthResponse, ListResponse, Plant } from './types';
 
 const API_BASE = '/api';
+let TOKEN: string | null = null;
+
+export function setApiToken(t: string | null) {
+  TOKEN = t;
+}
+
+function buildHeaders(extra?: Record<string, string>): Headers {
+  const h = new Headers({ 'Content-Type': 'application/json' });
+  if (TOKEN) h.set('Authorization', `Bearer ${TOKEN}`);
+  if (extra) for (const [k, v] of Object.entries(extra)) h.set(k, v);
+  return h;
+}
 
 export const API = {
   listPlants: listPlants,
@@ -9,104 +21,130 @@ export const API = {
   togglePlantWatering: togglePlantWatering,
   addPlant: addPlant,
   deletePlant: deletePlant,
+  login: login,
+  register: register,
 };
 
-async function listPlants(): Promise<Plant[]> {
-  const url = `${API_BASE}/plants`;
-  const res = await fetch(url, {
+export async function listPlants(
+  params: Record<string, any>
+): Promise<ListResponse> {
+  const qs = new URLSearchParams(
+    Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
+  ).toString();
+  const res = await fetch(`${API_BASE}/plants${qs ? `?${qs}` : ''}`, {
     method: 'GET',
-    headers: { Accept: 'application/json' },
+    headers: buildHeaders(),
   });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(
-      `GET /plants failed (${res.status} ${res.statusText})${
-        text ? `: ${text}` : ''
-      }`
-    );
-  }
-  return res.json() as Promise<Plant[]>;
+  if (!res.ok) throw new Error(`GET /plants -> ${res.status}`);
+  return res.json();
 }
 
-async function getPlant(id: number): Promise<Plant> {
-  const url = `${API_BASE}/plants/${id}`;
-  const res = await fetch(url, {
+export async function getPlant(id: number): Promise<Plant> {
+  const res = await fetch(`${API_BASE}/plants/${id}`, {
     method: 'GET',
-    headers: { Accept: 'application/json' },
+    headers: buildHeaders(),
   });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(
-      `GET /plants/${id} failed (${res.status} ${res.statusText})${
-        text ? `: ${text}` : ''
-      }`
-    );
-  }
-  return res.json() as Promise<Plant>;
+  if (!res.ok) throw new Error(`GET /plants/${id} -> ${res.status}`);
+  return res.json();
 }
 
-async function togglePlantWatering(id: number): Promise<Plant> {
-  const url = `${API_BASE}/plants/${id}/water`;
-  const res = await fetch(url, {
-    method: 'POST',
-    headers: {
-      Accept: 'application/json',
-      'Content-Type': 'application/json',
-    },
-  });
-
-  if (!res.ok) {
-    const text = await res.text().catch(() => '');
-    throw new Error(
-      `POST /plants/${id}/water failed (${res.status} ${res.statusText})${
-        text ? `: ${text}` : ''
-      }`
-    );
-  }
-  return res.json() as Promise<Plant>;
-}
-
-async function addPlant(input: AddPlantBody): Promise<Plant> {
+export async function addPlant(input: AddPlantBody): Promise<Plant> {
   const res = await fetch(`${API_BASE}/plants`, {
     method: 'POST',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: buildHeaders(),
     body: JSON.stringify(input),
   });
-
-  if (!res.ok) {
-    // Try to surface backend error payload if present
-    let msg = `POST /plants failed: ${res.status} ${res.statusText}`;
-    try {
-      const text = await res.text();
-      if (text) msg += ` — ${text}`;
-    } catch {
-      /* ignore */
-    }
-    throw new Error(msg);
-  }
-
-  return res.json() as Promise<Plant>;
+  if (!res.ok) throw new Error(`POST /plants -> ${res.status}`);
+  return res.json();
 }
 
-async function deletePlant(id: number): Promise<void> {
-  const res = await fetch(`${API_BASE}/plants/${id}/device`, {
+export async function togglePlantWatering(id: number): Promise<Plant> {
+  const res = await fetch(`${API_BASE}/plants/${id}/water`, {
+    method: 'POST',
+    headers: buildHeaders(),
+  });
+  if (!res.ok) throw new Error(`POST /plants/${id}/water -> ${res.status}`);
+  return res.json();
+}
+
+export async function deletePlant(id: number): Promise<void> {
+  const res = await fetch(`${API_BASE}/plants/${id}`, {
     method: 'DELETE',
-    headers: { Accept: 'application/json', 'Content-Type': 'application/json' },
+    headers: buildHeaders(),
+  });
+  if (!res.ok) throw new Error(`DELETE /plants/${id} -> ${res.status}`);
+}
+
+export async function createOrReplaceDevice(
+  plantId: number,
+  payload: Partial<Pick<Device, 'status' | 'battery' | 'watering' | 'moisture'>>
+): Promise<Plant> {
+  const res = await fetch(`${API_BASE}/plants/${plantId}/device`, {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify(payload ?? {}),
+  });
+  if (!res.ok)
+    throw new Error(`POST /plants/${plantId}/device -> ${res.status}`);
+  return res.json();
+}
+
+export async function deleteDevice(plantId: number): Promise<Plant | void> {
+  const res = await fetch(`${API_BASE}/plants/${plantId}/device`, {
+    method: 'DELETE',
+    headers: buildHeaders(),
+  });
+  if (!res.ok)
+    throw new Error(`DELETE /plants/${plantId}/device -> ${res.status}`);
+  return res.status === 204 ? undefined : res.json();
+}
+
+export async function login(
+  email: string,
+  password: string
+): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/auth/login`, {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ email, password }),
   });
 
   if (!res.ok) {
-    // Try to surface backend error payload if present
-    let msg = `POST /plants failed: ${res.status} ${res.statusText}`;
-    try {
-      const text = await res.text();
-      if (text) msg += ` — ${text}`;
-    } catch {
-      /* ignore */
-    }
-    throw new Error(msg);
+    const msg = await safeErrorMessage(res);
+    throw new Error(`Login failed: ${msg}`);
   }
 
-  return;
+  const data = (await res.json()) as AuthResponse;
+  setApiToken(data.token);
+  return data;
+}
+export async function register(
+  email: string,
+  password: string,
+  name?: string
+): Promise<AuthResponse> {
+  const res = await fetch(`${API_BASE}/auth/register`, {
+    method: 'POST',
+    headers: buildHeaders(),
+    body: JSON.stringify({ email, password, name }),
+  });
+
+  if (!res.ok) {
+    const msg = await safeErrorMessage(res);
+    throw new Error(`Register failed: ${msg}`);
+  }
+
+  const data = (await res.json()) as AuthResponse;
+  setApiToken(data.token);
+  return data;
+}
+
+async function safeErrorMessage(res: Response): Promise<string> {
+  try {
+    const json = await res.json();
+    if (json?.error) return json.error;
+    return `HTTP ${res.status}`;
+  } catch {
+    return `HTTP ${res.status}`;
+  }
 }

@@ -26,3 +26,21 @@ export type AddPlantBody = {
   notes?: string | null;
   device?: Device;
 };
+
+export type ListResponse = {
+  total: number;
+  offset: number;
+  limit: number;
+  items: Plant[];
+};
+
+export type AuthUser = {
+  id: number;
+  email: string;
+  name?: string | null;
+};
+
+export type AuthResponse = {
+  token: string;
+  user: AuthUser;
+};

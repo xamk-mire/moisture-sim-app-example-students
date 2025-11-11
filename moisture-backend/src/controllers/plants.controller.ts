@@ -8,9 +8,37 @@ import {
 } from '../services/plants.service';
 import { AddPlantBody } from '../models/types';
 
-export async function getAll(_req: Request, res: Response) {
-  const items = await listPlants();
-  res.json(items);
+export async function getAll(req: Request, res: Response) {
+  const { q, status, watering, species, sort, order, offset, limit } =
+    req.query as any;
+  const parsed = {
+    q,
+    status:
+      status && ['ok', 'fault', 'offline'].includes(status)
+        ? status
+        : undefined,
+    watering: watering === undefined ? undefined : watering === 'true',
+    species,
+    sort:
+      sort &&
+      [
+        'name',
+        'species',
+        'createdAt',
+        'updatedAt',
+        'moisture',
+        'battery',
+      ].includes(sort)
+        ? sort
+        : 'name',
+    order: order === 'desc' ? 'desc' : 'asc',
+    offset: Number.isFinite(Number(offset)) ? Number(offset) : 0,
+    limit: Number.isFinite(Number(limit)) ? Number(limit) : 20,
+  };
+  if (parsed.limit > 100)
+    return res.status(400).json({ error: 'limit max 100' });
+  const data = await listPlants(parsed);
+  res.json(data);
 }
 
 export async function getOne(req: Request, res: Response) {
