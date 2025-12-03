@@ -9,10 +9,16 @@ type Ctx = {
   logout: () => void;
   register: (e: string, p: string, n?: string) => Promise<void>;
 };
-const AuthCtx = createContext<Ctx>({} as any);
+const AuthCtx = createContext<Ctx>({} as Ctx);
 
 export function AuthProvider({ children }: { children: React.ReactNode }) {
-  const [user, setUser] = useState<AuthUser | null>(null);
+  const [user, setUser] = useState<AuthUser | null>(() => {
+    // Get user from local storage
+    const lu = localStorage.getItem('user');
+    // Convert to AuthUser type
+    if (lu) return JSON.parse(lu) as AuthUser;
+    return null;
+  });
   const [token, setTok] = useState<string | null>(() =>
     localStorage.getItem('token')
   );
@@ -21,9 +27,11 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
     setApiToken(token);
   }, [token]);
   useEffect(() => {
-    if (token) localStorage.setItem('token', token);
-    else localStorage.removeItem('token');
-  }, [token]);
+    if (token) {
+      localStorage.setItem('token', token);
+    } else localStorage.removeItem('token');
+    if (user) localStorage.setItem('user', JSON.stringify(user));
+  }, [token, user]);
 
   async function login(email: string, password: string) {
     const { token, user } = await API.login(email, password);

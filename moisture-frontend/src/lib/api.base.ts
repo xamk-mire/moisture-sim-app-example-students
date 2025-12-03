@@ -1,7 +1,15 @@
 // import * as mock from './api.mock';
-import type { AddPlantBody, AuthResponse, ListResponse, Plant } from './types';
+import { parsePlantListQuery } from './PlantListQuery';
+import type {
+  AddPlantBody,
+  AuthResponse,
+  Device,
+  ListResponse,
+  Plant,
+  PlantListQuery,
+} from './types';
 
-const API_BASE = '/api';
+const API_BASE = import.meta.env.VITE_API_BASE ?? 'http://localhost:8001/api';
 let TOKEN: string | null = null;
 
 export function setApiToken(t: string | null) {
@@ -25,12 +33,8 @@ export const API = {
   register: register,
 };
 
-export async function listPlants(
-  params: Record<string, any>
-): Promise<ListResponse> {
-  const qs = new URLSearchParams(
-    Object.entries(params).filter(([, v]) => v !== undefined && v !== '')
-  ).toString();
+export async function listPlants(query: PlantListQuery): Promise<ListResponse> {
+  const qs = parsePlantListQuery(query);
   const res = await fetch(`${API_BASE}/plants${qs ? `?${qs}` : ''}`, {
     method: 'GET',
     headers: buildHeaders(),

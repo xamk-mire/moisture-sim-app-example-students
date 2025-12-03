@@ -13,105 +13,102 @@ function StatusBadge(s?: string) {
 export default function PlantCard({
   plant,
   onDeleted,
-  onUpdated,
 }: {
   plant: Plant;
   onDeleted: (id: number) => void;
-  onUpdated: (p: Plant) => void;
 }) {
-  const { push } = useToast();
+  const { show } = useToast();
   const [busy, setBusy] = useState(false);
   const [open, setOpen] = useState(false);
 
-  async function toggleWater() {
+  const handleWaterToggle = async () => {
     setBusy(true);
     try {
       const upd = await API.togglePlantWatering(plant.id);
-      onUpdated(upd);
-      push({
-        text: upd.device?.watering
+      plant.device.watering = upd.device.watering;
+      show(
+        upd.device?.watering
           ? 'Watering is turned ON'
           : 'Watering is turned OFF',
-        kind: 'success',
-      });
+        'success'
+      );
     } catch (e: any) {
-      push({
-        text: e.message || 'Failed to change Watering status',
-        kind: 'error',
-      });
+      show(e.message || 'Failed to change Watering status', 'error');
     } finally {
       setBusy(false);
     }
-  }
+  };
 
-  async function doDelete() {
-    setBusy(true);
-    try {
-      await API.deletePlant(plant.id);
-      onDeleted(plant.id);
-      push({ text: 'Plant deleted', kind: 'success' });
-    } catch (e: any) {
-      push({ text: e.message || 'Plant delete failed', kind: 'error' });
-    } finally {
-      setBusy(false);
-      setOpen(false);
-    }
-  }
+  const deletePlant = async () => {
+    setOpen(false);
+    onDeleted(plant.id);
+  };
 
   return (
     <>
-      <div className="card bg-base-100 shadow h-full">
+      <div className="card bg-base-100 shadow h-full p-4 glass">
         <div className="card-body">
           <div className="flex items-start justify-between gap-2">
             <h3 className="card-title">{plant.name}</h3>
-            <div className={`badge ${StatusBadge(plant.device?.status)}`}>
+            <div
+              className={`badge ${StatusBadge(
+                plant.device?.status
+              )} badge-neon`}
+            >
               {plant.device?.status ?? 'no-device'}
             </div>
           </div>
+
           <p className="text-sm opacity-70">
             {plant.species}
             {plant.location ? ` • ${plant.location}` : ''}
           </p>
 
-          <div className="grid grid-cols-3 gap-2 text-sm mt-2">
-            <div className="badge badge-outline">
+          <div className="flex gap-2 text-sm mt-2 items-center">
+            <div className="badge badge-accent">
               Moist {plant.device?.moisture ?? '-'}
             </div>
-            <div className="badge badge-outline">
+            <div className="badge badge-primary badge-accent">
               Batt {plant.device?.battery ?? '-'}
             </div>
+          </div>
+          <div className="flex items-center gap-2 mt-4">
+            <label className="flex items-center gap-1 cursor-pointer">
+              <span className="text-xs">OFF</span>
+              <input
+                type="checkbox"
+                className="toggle toggle-sm"
+                checked={!!plant.device?.watering}
+                onChange={handleWaterToggle}
+                disabled={busy || !plant.device}
+              />
+              <span className="text-xs">ON</span>
+            </label>
             <div
               className={`badge ${
-                plant.device?.watering ? 'badge-primary' : 'badge-neutral'
+                plant.device?.watering ? 'badge-accent' : 'badge-neutral'
               }`}
             >
               {plant.device?.watering ? 'Watering' : 'Idle'}
             </div>
           </div>
+        </div>
 
-          <div className="card-actions justify-end mt-4">
-            <Link to={`/plants/${plant.id}`} className="btn btn-ghost btn-sm">
-              Show
-            </Link>
-            <button
-              onClick={toggleWater}
-              className={`btn btn-outline btn-sm ${busy ? 'loading' : ''}`}
-              disabled={busy || !plant.device}
-            >
-              {plant.device?.watering ? 'OFF' : 'ON'}
-            </button>
-            <button
-              onClick={() => setOpen(true)}
-              className="btn btn-error btn-sm"
-              disabled={busy}
-            >
-              Delete
-            </button>
-          </div>
+        <div className="card-actions flex justify-between">
+          <Link to={`/plants/${plant.id}`} className="btn btn-primary btn-sm">
+            Show
+          </Link>
+
+          <button
+            onClick={() => setOpen(true)}
+            className="btn btn-error btn-sm"
+            disabled={busy}
+          >
+            Delete
+          </button>
         </div>
       </div>
 
-      {/* Confirm modal */}
       <dialog
         className={`modal ${open ? 'modal-open' : ''}`}
         onClose={() => setOpen(false)}
@@ -127,7 +124,7 @@ export default function PlantCard({
             </button>
             <button
               className={`btn btn-error ${busy ? 'loading' : ''}`}
-              onClick={doDelete}
+              onClick={() => deletePlant()}
               disabled={busy}
             >
               Delete

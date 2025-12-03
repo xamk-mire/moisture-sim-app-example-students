@@ -7,7 +7,12 @@ import authRouter from './routes/auth.routes';
 
 export function createApp() {
   const app = express();
-  app.use(cors());
+  app.use(
+    cors({
+      origin: ['http://localhost:5173', 'http://localhost:8080'],
+      credentials: true,
+    })
+  );
   app.use(express.json());
 
   const openapiSpec = swaggerJsdoc({
@@ -16,7 +21,7 @@ export function createApp() {
       info: { title: 'Plants API', version: '1.0.0' },
       servers: [{ url: 'http://localhost:8001' }],
     },
-    apis: ['./src/routes/**/*.ts', './src/docs/components.ts'], // where your JSDoc comments live
+    apis: ['./src/routes/**/*.ts', './src/docs/components.ts'],
   });
 
   app.get('/api/openapi.json', (_req, res) => res.json(openapiSpec));

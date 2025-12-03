@@ -7,31 +7,30 @@ import { useToast } from '../components/Toast';
 
 export default function PlantDetailPage() {
   const { id } = useParams();
-  const pid = Number(id);
   const nav = useNavigate();
-  const { push } = useToast();
+  const { show } = useToast();
   const [plant, setPlant] = useState<Plant | null>(null);
   const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     (async () => {
       try {
-        setPlant(await API.getPlant(pid));
+        if (id) setPlant(await API.getPlant(+id));
       } catch (e: any) {
-        push({ text: e.message, kind: 'error' });
+        show(e.message, 'error');
       } finally {
         setLoading(false);
       }
     })();
-  }, [pid]);
+  }, []);
 
   if (loading) return <div className="p-4">Loading...</div>;
   if (!plant)
     return <div className="alert alert-error m-4">Plant not found</div>;
 
   return (
-    <div className="mx-auto max-w-3xl p-4">
-      <div className="card bg-base-100 shadow">
+    <div className="mx-auto max-w-3xl p-4 ">
+      <div className="card glass shadow">
         <div className="card-body">
           <h2 className="card-title">{plant.name}</h2>
           <p className="opacity-70">

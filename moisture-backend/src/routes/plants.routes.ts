@@ -1,7 +1,10 @@
 import { Router } from 'express';
 import * as ctrl from '../controllers/plants.controller';
 import { deletePlant } from '../controllers/plants.controller';
+import { authRequired } from '../middleware/auth';
 const r = Router();
+
+r.use(authRequired);
 
 /**
  * @openapi

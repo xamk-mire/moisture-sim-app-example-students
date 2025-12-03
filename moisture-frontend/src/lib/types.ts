@@ -44,3 +44,22 @@ export type AuthResponse = {
   token: string;
   user: AuthUser;
 };
+
+export type PlantListSortField =
+  | 'name'
+  | 'species'
+  | 'createdAt'
+  | 'updatedAt'
+  | 'moisture'
+  | 'battery';
+
+export type PlantListQuery = {
+  q?: string;
+  status?: DeviceStatus;
+  watering?: boolean;
+  species?: string;
+  sort: PlantListSortField;
+  order: 'asc' | 'desc';
+  offset: number;
+  limit: number;
+};

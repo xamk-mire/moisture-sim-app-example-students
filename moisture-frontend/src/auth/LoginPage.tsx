@@ -28,19 +28,19 @@ export default function LoginPage() {
     <div className="min-h-screen grid place-items-center p-4">
       <div className="card w-full max-w-md bg-base-100 shadow">
         <div className="card-body">
-          <h2 className="card-title">Kirjaudu</h2>
+          <h2 className="card-title">Login</h2>
           {err && <div className="alert alert-error">{err}</div>}
           <form className="space-y-3" onSubmit={submit}>
             <input
               className="input input-bordered w-full"
-              placeholder="Sähköposti"
+              placeholder="Email"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
             />
             <input
               className="input input-bordered w-full"
               type="password"
-              placeholder="Salasana"
+              placeholder="Password"
               value={password}
               onChange={(e) => setPassword(e.target.value)}
             />
@@ -49,14 +49,14 @@ export default function LoginPage() {
                 className={`btn btn-primary ${busy ? 'loading' : ''}`}
                 disabled={busy}
               >
-                Kirjaudu
+                Login
               </button>
             </div>
           </form>
           <p className="text-sm">
-            Ei tiliä?{' '}
+            No account?{' '}
             <Link to="/register" className="link">
-              Rekisteröidy
+              Register
             </Link>
           </p>
         </div>
